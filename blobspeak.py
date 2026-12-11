@@ -31,7 +31,10 @@ def format(text:str,italics=True,bold=False):
 
 def getBurp(intensity=4):
     burp = random.choice(burps)
-    newburp = "***"
+    if intensity > 10:
+        newburp = "# ***"
+    else:
+        newburp = "***"
     for letter in burp:
         letter = letter * random.randint(1,intensity)
         if random.randint(1,intensity*2) > 3:
@@ -46,7 +49,7 @@ def getMoan(intensity=8):
     moan += moan[-1] * random.randint(1,round(intensity/2))  #  Add letters
     moan += ',' * random.randint(0,intensity)
     if random.randint(0,10) <= intensity:
-        moan +="~"
+        moan +=("~"*(int((intensity/2)-8)))
 
     moan += '*'
     return(format(moan,True,False))
@@ -70,7 +73,6 @@ def stutter(word):
         return(word[0]+ "-" +word)
     else:
         return(word)
-
 def getRates(weight,brainrot):
     rates = [0,0,0,0,0]
     if config['doBurps']:
@@ -103,7 +105,6 @@ def getRates(weight,brainrot):
         rates[0] *= 4
         rates[1] *= 4
     return(rates)
-
 def microCommands(micros:str)->list:
     out = {}
     for micro in micros.split(' '):
@@ -113,7 +114,8 @@ def microCommands(micros:str)->list:
             out['weightStage'] = int(micro.replace('ws',''))
         if micro.replace('br','') != micro:     #   Brainrot
             out['brainRot'] = float(micro.replace('br',''))
-            
+
+        #   Formatting modes
         if micro.replace('tg','') != micro:     #   Telegram mode
             out['formattingMode'] = 'telegram'
         if micro.replace('fa','') != micro:		#	FA mode
@@ -132,12 +134,12 @@ def blobSpeak(text,burpChance=0.2,moanChance=0.2,stutterChance=0.2,breathChance=
 
     result = ""
     for word in text.split():
-        if word[0] == '^':  #   Angled brackets override
+        if word[0] == '*' or word[0] == '^':  #   Angled brackets override
             #   Check for manual input
-            if word[1:-1] == 'burp':
-                word = getBurp()
-            elif word[1:-1] == 'moan':
-                word = getMoan()
+            if word[1:5] == 'burp':
+                word = getBurp(len(word[6:-1])*2+4)
+            elif word[1:5] == 'moan':
+                word = getMoan(len(word[6:-1])*2+8)
             elif word[1:-1] == 'breath':
                 word = getBreath()
             else:
